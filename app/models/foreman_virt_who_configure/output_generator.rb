@@ -200,7 +200,12 @@ encrypted_password=$cr_password"
     end
 
     def enabled_filters(filter)
-      filter.reject { |_, list| list.blank? }.map { |f, list| filtering_line_sanitized(f, list) }.join
+      filter_lines = filter.reject { |_, list| list.blank? }.map { |f, list| filtering_line_sanitized(f, list) }
+      return '' if filter_lines.empty?
+
+      # virt-who warns when filter_* / exclude_* is set without filter_type and
+      # defaults to wildcards; emit that default so rhsm.log stays clean.
+      filtering_line_sanitized('filter_type', 'wildcards') + filter_lines.join
     end
 
     def filtering_line_sanitized(filter, list)
