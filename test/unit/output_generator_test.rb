@@ -19,18 +19,28 @@ module ForemanVirtWhoConfigure
         assert_equal ForemanVirtWhoConfigure::Config::UNLIMITED, config.listing_mode.to_i
         assert_not_includes output, 'filter_hosts'
         assert_not_includes output, 'exclude_hosts'
+        assert_not_includes output, 'filter_type'
       end
 
       test 'whitelisting should set filter_hosts directive' do
         config.listing_mode = ForemanVirtWhoConfigure::Config::WHITELIST
         config.whitelist = 'a.host'
         assert_includes output, 'filter_hosts=a.host'
+        assert_includes output, 'filter_type=wildcards'
       end
 
       test 'whitelisting should set exclude_hosts directive' do
         config.listing_mode = ForemanVirtWhoConfigure::Config::BLACKLIST
         config.blacklist = 'a.host'
         assert_includes output, 'exclude_hosts=a.host'
+        assert_includes output, 'filter_type=wildcards'
+      end
+
+      test 'filter_host_parents includes filter_type' do
+        config.listing_mode = ForemanVirtWhoConfigure::Config::WHITELIST
+        config.filter_host_parents = 'cluster1'
+        assert_includes output, 'filter_host_parents=cluster1'
+        assert_includes output, 'filter_type=wildcards'
       end
 
       test 'filtering output is stripped' do

@@ -44,12 +44,14 @@ module ForemanVirtWhoConfigure
       config.listing_mode = Config::WHITELIST
       config.whitelist = 'a.host'
       assert_includes data['config_content'], 'filter_hosts=a.host'
+      assert_includes data['config_content'], 'filter_type=wildcards'
     end
 
     test 'blacklist filtering is included in the config content' do
       config.listing_mode = Config::BLACKLIST
       config.blacklist = 'a.host'
       assert_includes data['config_content'], 'exclude_hosts=a.host'
+      assert_includes data['config_content'], 'filter_type=wildcards'
     end
 
     test 'sysconfig reflects interval in seconds and the debug flag' do
